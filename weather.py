@@ -22,6 +22,8 @@ def get_coordinates(city):
 
     location = data['results'][0]
 
+    print("Matched location:", location['name'])
+
     latitude = location['latitude']
     longitude = location['longitude']
 
@@ -29,36 +31,46 @@ def get_coordinates(city):
 
 def get_weather(city):
 
-    coordinates = get_coordinates(city)
+    try:
 
-    if coordinates is None:
+        coordinates = get_coordinates(city)
+
+        if coordinates is None:
+            return None
+
+        latitude, longitude = coordinates
+
+        url = "https://api.open-meteo.com/v1/forecast"
+
+        parameters = {
+            "latitude": latitude,
+            "longitude": longitude,
+            "current": "temperature_2m,relative_humidity_2m,wind_speed_10m"
+        }
+
+        respoonse = requests.get(url, params=parameters)
+        respoonse.raise_for_status()
+
+        data = respoonse.json()
+
+        current = data['current']
+
+        weather = {
+            "city": city,
+            "temperature": current['temperature_2m'],
+            "humidity": current['relative_humidity_2m'],
+            "wind_speed": current['wind_speed_10m']
+        }
+
+        return weather
+
+    except requests.exceptions.RequestException as error:
+        print("API connection error:", error)
         return None
-
-    latitude, longitude = coordinates
-
-    url = "https://api.open-meteo.com/v1/forecast"
-
-    parameters = {
-        "latitude": latitude,
-        "longitude": longitude,
-        "current": "temperature_2m,relative_humidity_2m,wind_speed_10m"
-    }
-
-    respoonse = requests.get(url, params=parameters)
-    respoonse.raise_for_status()
-
-    data = respoonse.json()
-
-    current = data['current']
-
-    weather = {
-        "city": city,
-        "temperature": current['temperature_2m'],
-        "humidity": current['relative_humidity_2m'],
-        "wind_speed": current['wind_speed_10m']
-    }
-
-    return weather
+    
+    except (KeyError, ValueError) as error:
+        print("Unexpected API response:", error)
+        return None
 
 result = get_weather("Hyderabad")
 print(result)
