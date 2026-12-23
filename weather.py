@@ -1,5 +1,26 @@
 import requests
 
+weather_conditions = {
+    0: "Clear sky",
+    1: "Mainly clear",
+    2: "Partly cloudy",
+    3: "Overcast",
+    45: "Fog",
+    48: "Depositing rime fog",
+    51: "Light drizzle",
+    53: "Moderate drizzle",
+    55: "Dense drizzle",
+    61: "Slight rain",
+    63: "Moderate rain",
+    65: "Heavy rain",
+    71: "Sllight snow",
+    73: "Moderate snow",
+    75: "Heavy snow",
+    80: "Rain showers",
+    81: "Moderate rain showers",
+    82: "Violent rain showers",
+    95: "Thunder storm"
+}
 
 def get_coordinates(city):
 
@@ -47,7 +68,9 @@ def get_weather(city):
         parameters = {
             "latitude": latitude,
             "longitude": longitude,
-            "current": "temperature_2m,relative_humidity_2m,wind_speed_10m"
+            "current": "temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code",
+            "daily": "temperature_2m_max,temperature_2m_min,weather_code",
+            "forecast_days": 5,
         }
 
         respoonse = requests.get(url, params=parameters)
@@ -57,12 +80,32 @@ def get_weather(city):
 
         current = data['current']
 
+        daily = data['daily']
+
+        forecast = []
+
+        for i in range(5):
+
+            day = {
+                "date" : daily['time'][i],
+                "max_temp" : daily['temperature_2m_max'][i],
+                "min_temp" : daily['temperature_2m_min'][i],
+                "condition" : weather_conditions.get(daily["weather_code"][i], "Unknown weather condition")
+            }
+
+            forecast.append(day)
+
+        weather_code = current['weather_code']
+        condition = weather_conditions.get(weather_code, "Unknown weather condition")
+
         weather = {
             "city": coordinates["name"],
             "country": coordinates.get("country", ""),
             "temperature": current['temperature_2m'],
             "humidity": current['relative_humidity_2m'],
-            "wind_speed": current['wind_speed_10m']
+            "wind_speed": current['wind_speed_10m'],
+            "condition": condition,
+            "forecast": forecast
         }
 
         return weather
