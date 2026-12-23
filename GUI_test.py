@@ -21,11 +21,17 @@ def search_weather():
         return
 
     result_label.config(
-        text=f"""City: {weather['city']}\n
-                Condition: {weather['condition']}\n
-                Temperature: {weather['temperature']} °C\n
-                Humidity: {weather['humidity']} %\n
-                Wind Speed: {weather['wind_speed']} km/h\n""",
+        text=f"""
+        City: {weather['city']}
+
+        Condition: {weather['condition']}
+
+        Temperature: {weather['temperature']} °C
+
+        Humidity: {weather['humidity']} %
+
+        Wind Speed: {weather['wind_speed']} km/h
+        """,
         fg="white"
     )
 
@@ -73,15 +79,27 @@ city_input = tk.Entry(
 
 city_input.pack(pady=10)
 
-result_label = tk.Label(
+city_input.bind("<Return>", lambda event: search_weather())
+
+current_frame = tk.Frame(
     root,
-    text="Weather information will appear here",
-    font=("Arial", 12),
-    fg="white",
-    bg="#1E293B"
+    bg="#334155",
+    padx=45,
+    pady=25
 )
 
-result_label.pack(pady=20)
+current_frame.pack(pady=15)
+
+result_label = tk.Label(
+    current_frame,
+    text="Weather information will appear here",
+    font=("Arial", 13),
+    fg="white",
+    bg="#334155",
+    justify="left"
+)
+
+result_label.pack()
 
 # forecast_label = tk.Label(
 #     root,
@@ -96,7 +114,7 @@ result_label.pack(pady=20)
 
 forecast_frame = tk.Frame(
     root,
-    bg="#1E293B"
+    bg="#1E293B",
 )
 
 forecast_frame.pack(pady=15)
@@ -111,7 +129,7 @@ forecast_textbox = tk.Text(
     wrap="word"
 )
 
-forecast_textbox.pack(side="left")
+forecast_textbox.pack(side="left", padx=5)
 
 scrollbar = tk.Scrollbar(
     forecast_frame,
