@@ -13,13 +13,13 @@ weather_conditions = {
     61: "Slight rain",
     63: "Moderate rain",
     65: "Heavy rain",
-    71: "Sllight snow",
+    71: "Slight snow",
     73: "Moderate snow",
     75: "Heavy snow",
     80: "Rain showers",
     81: "Moderate rain showers",
     82: "Violent rain showers",
-    95: "Thunder storm"
+    95: "Thunderstorm"
 }
 
 def get_coordinates(city):
@@ -33,7 +33,7 @@ def get_coordinates(city):
         "format": "json"
     }
 
-    response = requests.get(url, params=parameters)
+    response = requests.get(url, params=parameters, timeout=10)
     response.raise_for_status()
 
     data = response.json()
@@ -73,10 +73,10 @@ def get_weather(city):
             "forecast_days": 5,
         }
 
-        respoonse = requests.get(url, params=parameters)
-        respoonse.raise_for_status()
+        response = requests.get(url, params=parameters, timeout=10)
+        response.raise_for_status()
 
-        data = respoonse.json()
+        data = response.json()
 
         current = data['current']
 
@@ -84,7 +84,7 @@ def get_weather(city):
 
         forecast = []
 
-        for i in range(5):
+        for i in range(len(daily["time"])):
 
             day = {
                 "date" : daily['time'][i],
