@@ -22,12 +22,13 @@ def get_coordinates(city):
 
     location = data['results'][0]
 
-    print("Matched location:", location['name'])
+    if location["name"].lower() != city.strip().lower():
+        return None
 
-    latitude = location['latitude']
-    longitude = location['longitude']
+    #print("Matched location:", location['name'])
 
-    return latitude, longitude
+
+    return location
 
 def get_weather(city):
 
@@ -38,7 +39,8 @@ def get_weather(city):
         if coordinates is None:
             return None
 
-        latitude, longitude = coordinates
+        latitude = coordinates['latitude']
+        longitude = coordinates['longitude']
 
         url = "https://api.open-meteo.com/v1/forecast"
 
@@ -56,7 +58,8 @@ def get_weather(city):
         current = data['current']
 
         weather = {
-            "city": city,
+            "city": coordinates["name"],
+            "country": coordinates.get("country", ""),
             "temperature": current['temperature_2m'],
             "humidity": current['relative_humidity_2m'],
             "wind_speed": current['wind_speed_10m']
@@ -71,6 +74,3 @@ def get_weather(city):
     except (KeyError, ValueError) as error:
         print("Unexpected API response:", error)
         return None
-
-result = get_weather("Hyderabad")
-print(result)
