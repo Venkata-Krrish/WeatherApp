@@ -21,17 +21,37 @@ def search_weather():
         return
 
     result_label.config(
-        text=f"""City: {weather['city']}
-                Temperature: {weather['humidity']} °C
-                Humidity: {weather['humidity']} %
-                Wind Speed: {weather['wind_speed']} km/h""",
+        text=f"""City: {weather['city']}\n
+                Condition: {weather['condition']}\n
+                Temperature: {weather['temperature']} °C\n
+                Humidity: {weather['humidity']} %\n
+                Wind Speed: {weather['wind_speed']} km/h\n""",
         fg="white"
+    )
+
+    forecast_text = "-" * 5 + " " + "5-DAY FORECAST" + " " + "-" * 5 + "\n"
+
+    for day in weather["forecast"]:
+        forecast_text += (
+            f"\nDate: {day['date']}\n"
+            f"Condition: {day['condition']}\n"
+            f"Maximum: {day['max_temp']} °C\n"
+            f"Minimum: {day['min_temp']} °C\n"
+            + "-" * 30
+            + "\n"
+        )
+    #print(forecast_text)
+    forecast_textbox.delete("1.0", tk.END)
+
+    forecast_textbox.insert(
+        tk.END,
+        forecast_text
     )
 
 root = tk.Tk()
 
 root.title("WeatherApp")
-root.geometry("600x400")
+root.geometry("700x500")
 root.configure(bg='#1E293B')
 
 title = tk.Label(
@@ -62,6 +82,50 @@ result_label = tk.Label(
 )
 
 result_label.pack(pady=20)
+
+# forecast_label = tk.Label(
+#     root,
+#     text="5-Day Forecast will appear here",
+#     font=("Arial", 11),
+#     fg="white",
+#     bg="#1E293B",
+#     justify="left"
+# )
+
+# forecast_label.pack(pady=15)
+
+forecast_frame = tk.Frame(
+    root,
+    bg="#1E293B"
+)
+
+forecast_frame.pack(pady=15)
+
+forecast_textbox = tk.Text(
+    forecast_frame,
+    height=10,
+    width=55,
+    font=("Arial", 11),
+    bg="#0F172A",
+    fg="white",
+    wrap="word"
+)
+
+forecast_textbox.pack(side="left")
+
+scrollbar = tk.Scrollbar(
+    forecast_frame,
+    orient="vertical",
+    command=forecast_textbox.yview
+)
+
+scrollbar.pack(side="right", fill="y")
+
+forecast_textbox.config(
+    yscrollcommand=scrollbar.set
+)
+
+#------ /|\ for scrolling mech -------
 
 search_button = tk.Button(
     root,
